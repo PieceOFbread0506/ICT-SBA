@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+      <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+      <div style="width: 400px; margin: 200px auto;" >
+        <h1 style="width: 200px; margin: auto; text-align: center; font-size: 40px;">Log In</h1>
+        <br>
+        <form id="loginForm">
+            <label for="loginSN">Student ID:</label>
+            <input type="tel" id="loginSN" required>
+            <br>
+            <label for="loginPassword">Password:</label>
+            <input type="password" id="loginPassword" required>
+            <br>
+            <button type="button" onclick="login()" style="margin: auto; display: block;">Login</button>
+        </form>
+        <input type="checkbox" onclick="showps()">Show Password
+        <a href="register.html" style="color: black; display: block; margin: 8px auto; box-sizing: border-box; text-align: center;">Create an Account</a>
+      </div>
+        <script src="script.js"></script>
+        <script>
+          function showps(){
+            var x = document.getElementById("loginPassword");
+            if (x.type === "password") {
+              x.type = "text";
+            } else {
+              x.type = "password";
+            }
+          }
+        </script>
+    </body>
+</html>
