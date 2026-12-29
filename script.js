@@ -70,9 +70,8 @@ function login() {
 
   // Hardcoded teacher bypass
   if (loginSN === "teacher") {
-    // Create a mock or default teacher object to store in session
-    const teacherUser = { studentNumber: "teacher", role: "teacher" };
-    sessionStorage.setItem("currentUser", JSON.stringify(teacherUser.studentNumber));
+    // Create a mock or default teacher object to store in session};
+    sessionStorage.setItem("currentUser", "teacher");
     
     // Redirect to the teacher-specific page
     window.location.href = "teacher/tbooking.html";
