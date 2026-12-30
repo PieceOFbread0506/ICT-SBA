@@ -74,7 +74,6 @@ function fillTeacherTable(listId, rows, bookings, showActions) {
       "<td>" + statusText(b) + "</td>" +
       "<td></td>";
 
-    // Only add action buttons if showActions is true
     if (showActions) {
       if (b.approval === "pending") {
         var approveBtn = document.createElement("button");
@@ -168,7 +167,6 @@ function approveBookings() {
     return isPastDate(b.date);
   });
 
-  // Pass true to enable buttons for current list, and false to disable for past list
   fillTeacherTable("currentList", current, bookings, true);
   fillTeacherTable("pastList", past, bookings, false);
 }
@@ -201,4 +199,34 @@ if (searchBox) {
 
 if (document.getElementById("currentList") || document.getElementById("pastList")) {
   approveBookings();
+}
+
+function approveAll() {
+  var bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+  if (!Array.isArray(bookings)) {
+    bookings = [];
+  }
+
+  bookings.forEach(function (b) {
+    if (b.approval === "pending") {
+      b.approval = "approved";
+    }
+  });
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  if (typeof showAllBookings === "function") {
+    showAllBookings();
+  } else if (typeof showMyBookings === "function") {
+    showMyBookings();
+  } else {
+    location.reload();
+  }
+}
+
+var approveAllBtn = document.getElementById("approveAll");
+if (approveAllBtn) {
+  approveAllBtn.addEventListener("click", function () {
+    approveAll();
+  });
 }

@@ -160,7 +160,7 @@ if (bookForm) {
     var booking = Object.fromEntries(new FormData(event.target));
     booking.username = sessionStorage.getItem("currentUser");
 
-    if (booking.room === "Computer Lab A" || booking.room === "Computer Lab B") {
+    if (booking.room === "Computer Lab 1" || booking.room === "Computer Lab 2" || booking.room === "Science Lab") {
       booking.approval = "pending";
     } else {
       booking.approval = "approved";
@@ -237,9 +237,9 @@ if (bookForm) {
 var editingIndex = -1;
 
 var roomOptions = [
-  "Room 101", "Room 102", "Room 201",
-  "Computer Lab A", "Computer Lab B",
-  "Science Lab", "School Hall", "Library Room 1"
+  "1A", "2A", "3A", "4A", "5A", "6A",
+  "Computer Lab 1", "Computer Lab 2",
+  "Science Lab", "School Hall", "Library Room"
 ];
 
 var slotOptions = [
@@ -261,24 +261,34 @@ function showMyBookings() {
   }
 
   var currentUser = sessionStorage.getItem("currentUser");
+  if (currentUser) {
+    currentUser = currentUser.replace(/"/g, ''); 
+  }
+
   var bookings = JSON.parse(localStorage.getItem("bookings"));
   if (!Array.isArray(bookings)) {
     bookings = [];
   }
 
   var mine = bookings.filter(function (b) {
-    return b.username === currentUser;
+    return b.username === currentUser && !isPastDate(b.date);
   });
 
   list.innerHTML = "";
 
   if (mine.length === 0) {
-    list.innerHTML = "<tr><td colspan='5'>No bookings yet</td></tr>";
+    list.innerHTML = "<tr><td colspan='5'>No active bookings yet</td></tr>";
     return;
   }
 
   mine.forEach(function (b) {
     var index = bookings.indexOf(b);
+    if (index === -1) {
+      index = bookings.findIndex(function (x) {
+        return x.date === b.date && x.room === b.room && x.timeSlot === b.timeSlot && x.username === b.username;
+      });
+    }
+
     var row = document.createElement("tr");
 
     if (index === editingIndex) {
@@ -296,7 +306,7 @@ function showMyBookings() {
       });
       row.lastElementChild.appendChild(saveBtn);
     } else {
-      var status = "Waiting";
+      var status = "Pending";
       if (b.approval === "approved") {
         status = "Approved";
       } else if (b.approval === "denied") {
@@ -321,12 +331,9 @@ function showMyBookings() {
       cancelBtn.textContent = "Cancel";
       cancelBtn.addEventListener("click", function () {
         var all = JSON.parse(localStorage.getItem("bookings")) || [];
-        var i = all.indexOf(b);
-        if (i === -1) {
-          i = all.findIndex(function (x) {
-            return x.date === b.date && x.room === b.room && x.timeSlot === b.timeSlot && x.username === b.username;
-          });
-        }
+        var i = all.findIndex(function (x) {
+          return x.date === b.date && x.room === b.room && x.timeSlot === b.timeSlot && x.username === b.username;
+        });
         if (i !== -1) {
           all.splice(i, 1);
           localStorage.setItem("bookings", JSON.stringify(all));
@@ -341,8 +348,50 @@ function showMyBookings() {
 
     list.appendChild(row);
   });
-    var mine = bookings.filter(function (b) {
-    return b.username === currentUser && !isPastDate(b.date);
+}
+
+function showPastBookings() {
+  var list = document.getElementById("pastList");
+  if (!list) {
+    return;
+  }
+
+  var currentUser = sessionStorage.getItem("currentUser");
+  if (currentUser) {
+    currentUser = currentUser.replace(/"/g, '');
+  }
+
+  var bookings = JSON.parse(localStorage.getItem("bookings"));
+  if (!Array.isArray(bookings)) {
+    bookings = [];
+  }
+
+  var past = bookings.filter(function (b) {
+    return b.username === currentUser && isPastDate(b.date);
+  });
+
+  list.innerHTML = "";
+
+  if (past.length === 0) {
+    list.innerHTML = "<tr><td colspan='4'>No past bookings</td></tr>";
+    return;
+  }
+
+  past.forEach(function (b) {
+    var status = "Waiting";
+    if (b.approval === "approved") {
+      status = "Approved";
+    } else if (b.approval === "denied") {
+      status = "Denied";
+    }
+
+    var row = document.createElement("tr");
+    row.innerHTML =
+      "<td>" + b.date + "</td>" +
+      "<td>" + b.room + "</td>" +
+      "<td>" + b.timeSlot + "</td>" +
+      "<td>" + status + "</td>";
+    list.appendChild(row);
   });
 }
 
@@ -435,8 +484,7 @@ function updateSlots() {
     });
 
     option.disabled = taken;
-    option.textContent = taken ? option.value + " (taken)" : option.value.replace(" (taken)", "");
-  }
+    option.textContent = taken ? option.value : option.value;  }
 }
 
 var roomInput = document.querySelector('[name="room"]');
